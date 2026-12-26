@@ -28,4 +28,4 @@ Last updated: 2026-12-26 20:48. The places were built together, so separate fini
 - [ ] Measure foot sliding
 - [ ] Measure the first-load size again
 - [ ] Test the Pigeon prop in the phone photo booth (it starts off-screen)
-- [ ] Put it on GitHub privately, and set up the shareable link
+- [ ] Make the GitHub repository private again after it has been seen (on the free plan this also turns the site link off)
