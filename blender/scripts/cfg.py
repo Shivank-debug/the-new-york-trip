@@ -1,0 +1,20 @@
+# All character choices in one place.  key = target path under MPFB data/targets, "*" = both l- and r-
+SHIVANK=dict(lip=(.50,.335,.27,1),lipamt=.88,height=1.803,gender=1.0,age=0.5,muscle=0.70,weight=0.44,proportions=0.72,cup=0.5,
+  race=dict(caucasian=.62,asian=.22,african=.16), skin='young_caucasian_male2',tan=(0.595,0.425,0.315),
+  body={'mouth/mouth-upperlip-volume-decr':.25,'mouth/mouth-lowerlip-height-decr':.25,'torso/torso-vshape-incr':.35,'torso/measure-shoulder-dist-incr':.3,'torso/torso-muscle-pectoral-incr':.35},
+  smile={'eyebrows-left-inner-up':.12,'eyebrows-right-inner-up':.12,'mouth-corner-puller':.42,'mouth-retraction':.12,'eye-left-slit':.16,'eye-right-slit':.16},lash='mindfront_eyelashes_01',
+  faces={
+  'A':dict(name='Soft & open',amp=1.5,race=dict(caucasian=0.68,asian=0.14,african=0.18),brow='mindfront_eyebrows_08',t={'head/head-oval':.35,'nose/nose-width2-decr':.15,'nose/nose-point-width-decr':.2,'chin/chin-bones-incr':.15,'cheek/*cheek-volume-decr':.1,'eyes/*eye-scale-incr':.12,'mouth/mouth-lowerlip-volume-decr':.25,'mouth/mouth-upperlip-volume-decr':.2,'mouth/mouth-scale-horiz-incr':.1,'ears/*ear-wing-decr':.4}),
+  'B':dict(name='Strong jaw',amp=1.0,race=dict(caucasian=0.74,asian=0.1,african=0.16),brow='mindfront_eyebrows_05',t={'head/head-square':.55,'chin/chin-width-incr':.35,'chin/chin-bones-incr':.45,'chin/chin-prominent-incr':.25,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.2,'nose/nose-width1-incr':.2,'eyes/*eye-push1-in':.2,'eyes/*eye-height2-decr':.2,'cheek/*cheek-volume-decr':.25,'eyebrows/eyebrows-trans-down':.3,'mouth/mouth-scale-horiz-incr':.3,'ears/*ear-wing-decr':.5}),
+  'C':dict(name='Lean & angular',amp=1.7,race=dict(caucasian=0.7,asian=0.16,african=0.14),brow='mindfront_eyebrows_04',t={'head/head-rectangular':.35,'head/head-scale-horiz-decr':.3,'head/head-diamond':.25,'cheek/*cheek-bones-incr':.5,'cheek/*cheek-inner-decr':.35,'chin/chin-height-incr':.25,'chin/chin-triangle':.2,'nose/nose-scale-vert-incr':.35,'nose/nose-width2-decr':.3,'nose/nose-width3-decr':.25,'nose/nose-point-up':.15,'eyes/*eye-corner2-up':.3,'mouth/mouth-upperlip-volume-decr':.15,'ears/*ear-wing-decr':.3}),
+  })
+KRISHNA=dict(height=1.626,gender=0.0,age=0.5,muscle=0.45,weight=0.70,proportions=0.55,cup=0.55,
+  race=dict(caucasian=.60,asian=.24,african=.16), skin='onlytheghosts_young_eurasian_female',tan=(0.625,0.455,0.345),
+  body={'mouth/mouth-lowerlip-height-decr':.15},
+  smile={'eyebrows-left-inner-up':.55,'eyebrows-right-inner-up':.55,'eyebrows-left-up':.2,'eyebrows-right-up':.2,'mouth-corner-puller':.62,'mouth-retraction':.30,'mouth-parling':.12,'eye-left-slit':.18,'eye-right-slit':.18},lash='mindfront_eyelashes_02',
+  faces={
+  'A':dict(name='Soft oval',amp=1.25,race=dict(caucasian=0.62,asian=0.22,african=0.16),brow='mindfront_eyebrows_10',t={'head/head-oval':.6,'cheek/*cheek-volume-incr':.3,'nose/nose-scale-horiz-decr':.2,'nose/nose-point-width-decr':.2,'eyes/*eye-scale-incr':.2,'mouth/mouth-lowerlip-volume-incr':.1,'chin/chin-bones-decr':.15}),
+  'B':dict(name='Round & bright',amp=1.25,race=dict(caucasian=0.42,asian=0.32,african=0.26),brow='mindfront_eyebrows_12',t={'head/head-round':.6,'head/head-fat-incr':.12,'cheek/*cheek-volume-incr':.5,'chin/chin-height-decr':.25,'nose/nose-scale-vert-decr':.2,'nose/nose-point-up':.3,'nose/nose-volume-incr':.12,'eyes/*eye-scale-incr':.3,'eyes/*eye-height2-incr':.2,'mouth/mouth-lowerlip-volume-incr':.45,'mouth/mouth-upperlip-volume-incr':.4,'mouth/mouth-cupidsbow-incr':.3}),
+  'C':dict(name='Defined & elegant',amp=1.7,race=dict(caucasian=0.78,asian=0.1,african=0.12),brow='mindfront_eyebrows_09',t={'head/head-invertedtriangular':.35,'head/head-oval':.25,'cheek/*cheek-bones-incr':.45,'cheek/*cheek-volume-incr':.15,'chin/chin-triangle':.2,'nose/nose-scale-vert-incr':.25,'nose/nose-width2-decr':.3,'nose/nose-hump-incr':.15,'eyes/*eye-corner2-up':.45,'eyes/*eye-scale-incr':.12,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-lowerlip-volume-incr':.2}),
+  })
+CH={'shivank':SHIVANK,'krishna':KRISHNA}

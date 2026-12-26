@@ -1,0 +1,21 @@
+# original photos stay private: never commit or publish them
+reference/
+**/reference/
+# large Blender working files stay out of the site and the repository
+blender/**
+!blender/web/
+!blender/web/*.py
+!blender/web/*.sh
+!blender/run.sh
+!blender/scripts/
+!blender/scripts/*.py
+!blender/scripts/*.sh
+*.blend
+*.blend1
+node_modules/
+dist/
+review/
+.env*
+.claude/
+__pycache__/
+*.log

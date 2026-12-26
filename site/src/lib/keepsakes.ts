@@ -1,0 +1,73 @@
+/** Every souvenir is drawn here, on the visitor's own device, from the pictures their trip produced. */
+import { BOOTH, CAFE, PARK, SKYLINE, SQUARE, type StopId } from '../content';
+import { asset } from './assets';
+import type { Mood } from './story';
+
+type C = CanvasRenderingContext2D;
+const make = (w: number, h: number): [HTMLCanvasElement, C] => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!]; };
+export const picture = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const fonts = () => Promise.all(['600 40px Caveat', '500 40px "Fraunces Variable"', '600 40px "Inter Variable"'].map((f) => document.fonts.load(f))).catch(() => {});
+const seeded = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const cover = (c: C, i: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number) => { const k = Math.max(w / i.width, h / i.height); const sw = w / k; const sh = h / k; c.drawImage(i, (i.width - sw) / 2, (i.height - sh) / 2, sw, sh, x, y, w, h); };
+export function save(what: HTMLCanvasElement | string, name: string) { const a = document.createElement('a'); a.download = name; if (typeof what === 'string') { a.href = what; a.click(); return; } what.toBlob((b) => { if (!b) return; a.href = URL.createObjectURL(b); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); }
+/** a small copy for the journal, so seven souvenirs fit in the browser's storage */
+export async function small(src: HTMLCanvasElement | string, max = 620) { const i = typeof src === 'string' ? await picture(src) : src; const k = Math.min(1, max / Math.max(i.width, i.height)); const [c, x] = make(Math.round(i.width * k), Math.round(i.height * k)); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.84); }
+function paper(c: C, w: number, h: number, base: string, seed = 3) { c.fillStyle = base; c.fillRect(0, 0, w, h); const r = seeded(seed); for (let i = 0; i < (w * h) / 260; i++) { c.fillStyle = r() > 0.5 ? 'rgba(110,80,40,.05)' : 'rgba(255,255,255,.10)'; c.fillRect(r() * w, r() * h, 1 + r() * 7, 1); } }
+
+/* ---------- 02 the pressed leaf */
+const HALF: [number, number][] = [[0, -0.95], [0.05, -0.32], [0.42, -0.42], [0.36, -0.24], [0.86, 0.06], [0.72, 0.14], [0.8, 0.44], [0.55, 0.36], [0.48, 0.48], [0.24, 0.26], [0.32, 0.74], [0.17, 0.66], [0, 1.0]];
+function leaf(c: C, x: number, y: number, s: number, a: number) {
+  c.save(); c.translate(x, y); c.rotate(a); c.scale(s, -s); c.beginPath(); HALF.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p))); [...HALF].reverse().slice(1, -1).forEach((p) => c.lineTo(-p[0], p[1])); c.closePath(); c.shadowColor = 'rgba(50,20,5,.45)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+  const g = c.createRadialGradient(0, -0.2, 0.05, 0, 0, 1.05); g.addColorStop(0, '#e58a26'); g.addColorStop(0.5, '#c63d1a'); g.addColorStop(1, '#8c1c14'); c.fillStyle = g; c.fill(); c.shadowColor = 'transparent'; c.save(); c.clip(); const r = seeded(9); for (let i = 0; i < 160; i++) { c.fillStyle = r() > 0.5 ? 'rgba(90,15,8,.12)' : 'rgba(255,190,80,.12)'; c.beginPath(); c.arc((r() - 0.5) * 2, (r() - 0.5) * 2, 0.015 + r() * 0.06, 0, 7); c.fill(); } c.restore();
+  c.strokeStyle = 'rgba(255,205,130,.75)'; c.lineWidth = 0.018; for (const [ax, ay] of [[0, 0.92], [0.76, 0.08], [-0.76, 0.08], [0.7, 0.4], [-0.7, 0.4], [0.3, 0.66], [-0.3, 0.66]]) { c.beginPath(); c.moveTo(0, -0.32); c.quadraticCurveTo(ax * 0.35, ay * 0.35 - 0.1, ax, ay); c.stroke(); } c.strokeStyle = '#7c2a14'; c.lineWidth = 0.035; c.beginPath(); c.moveTo(0, -0.32); c.lineTo(0.03, -1.12); c.stroke(); c.restore();
+}
+export async function leafCard() { await fonts(); const [k, c] = make(1000, 1250); paper(c, 1000, 1250, '#f3e8d0'); c.strokeStyle = '#b9975a'; c.lineWidth = 3; c.strokeRect(42, 42, 916, 1166); leaf(c, 500, 530, 370, 0.28); c.fillStyle = 'rgba(255,250,225,.62)'; c.save(); c.translate(500, 905); c.rotate(-0.06); c.fillRect(-95, -24, 190, 48); c.restore(); c.fillStyle = '#4a2f1c'; c.textAlign = 'center'; c.font = '600 66px Caveat'; c.fillText(PARK.card, 500, 1100, 860); return k; }
+
+/* ---------- 03 the warm-up, and the real one */
+export async function stickPainting() {
+  await fonts(); const [k, c] = make(960, 1200); paper(c, 960, 1200, '#efe3c6', 8); const r = seeded(77); const w = (n = 9) => (r() - 0.5) * n; c.lineCap = c.lineJoin = 'round';
+  const line = (p: [number, number][], col: string, lw: number) => { for (let q = 0; q < 3; q++) { c.strokeStyle = col; c.globalAlpha = 0.6; c.lineWidth = lw * (0.6 + r() * 0.5); c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x + w(), y + w()) : c.moveTo(x + w(), y + w()))); c.stroke(); } c.globalAlpha = 1; };
+  const ring = (x: number, y: number, a: number, col: string, lw: number, b = a) => line(Array.from({ length: 24 }, (_, i) => [x + Math.cos(i * 0.285) * a, y + Math.sin(i * 0.285) * b] as [number, number]), col, lw);
+  for (let i = 0; i < 26; i++) line([[60 + w(40), 80 + i * 13], [900 + w(60), 90 + i * 13 + w(30)]], '#9dbccb', 13); for (let i = 0; i < 12; i++) line([[50, 1040 + i * 11], [910, 1050 + i * 10]], '#c98a4b', 12); ring(790, 170, 62, '#f0b429', 18); for (let i = 0; i < 9; i++) line([[790 + Math.cos(i * 0.7) * 85, 170 + Math.sin(i * 0.7) * 85], [790 + Math.cos(i * 0.7) * 128, 170 + Math.sin(i * 0.7) * 128]], '#f0b429', 9);
+  const him = 330; const her = 650; ring(him, 430, 92, '#33221a', 11, 105); for (let i = 0; i < 9; i++) line([[him - 80 + i * 19, 345], [him - 60 + i * 20, 305 + w(30)]], '#1a1210', 13); ring(him - 34, 415, 13, '#1a1210', 7); ring(him + 40, 400, 20, '#1a1210', 7); line([[him - 34, 490], [him + 10, 480], [him + 44, 498]], '#7a2020', 9); line([[him - 14, 520], [him, 548], [him + 16, 520]], '#1a1210', 12); line([[him, 535], [him, 830]], '#1c1c20', 54); line([[him, 590], [him - 130, 730], [him - 170, 690]], '#1c1c20', 18); line([[him, 590], [him + 110, 740]], '#1c1c20', 18); for (const a of [-1, 0, 1]) line([[him + 110, 740], [him + 132 + a * 14, 790 - Math.abs(a) * 8]], '#33221a', 8); line([[him, 830], [him - 70, 1060]], '#2f4d78', 26); line([[him, 830], [him + 76, 1060]], '#2f4d78', 26);
+  ring(her, 560, 82, '#33221a', 11, 92); for (let i = 0; i < 26; i++) ring(her + Math.cos(i * 0.36 + 2.6) * (98 + w(14)), 545 + Math.sin(i * 0.36 + 2.6) * (100 + w(16)) * (i > 17 ? 0.4 : 1), 17 + r() * 12, '#4a2a18', 8); ring(her - 28, 550, 15, '#1a1210', 7); ring(her + 30, 556, 9, '#1a1210', 7); line([[her - 40, 600], [her, 625], [her + 44, 596]], '#a03030', 10); line([[her, 655], [her, 850]], '#e6d3a8', 46); line([[her, 700], [her - 105, 790]], '#cdb98c', 17); line([[her, 700], [her + 120, 640], [her + 150, 590]], '#cdb98c', 17); line([[her, 840], [her - 84, 940], [her + 84, 940], [her, 840]], '#7a4a28', 22); line([[her - 30, 945], [her - 40, 1060]], '#6b4226', 20); line([[her + 30, 945], [her + 44, 1060]], '#6b4226', 20);
+  ring(490, 985, 46, '#7c8794', 15, 32); ring(535, 935, 20, '#7c8794', 12); line([[553, 935], [578, 942]], '#d98a2b', 10); line([[480, 1018], [476, 1062]], '#c0605a', 7); line([[504, 1018], [508, 1062]], '#c0605a', 7); c.fillStyle = '#5a2a1a'; c.font = '600 54px Caveat'; c.fillText('masterpiece no. 1', 560, 1165); return k;
+}
+export const paintingUrl = (m: Mood) => asset(`painting-${m}.webp`);
+export async function paintingPng(m: Mood) { const i = await picture(paintingUrl(m)); const [k, c] = make(i.width, i.height); c.drawImage(i, 0, 0); return k; }
+export async function bothPaintings(m: Mood) { const a = await stickPainting(); const b = await picture(paintingUrl(m)); const [k, c] = make(1500, 1080); paper(c, 1500, 1080, '#4b2a22', 5); const f = (i: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number, r: number) => { c.save(); c.translate(x, y); c.rotate(r); c.shadowColor = '#000a'; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = '#c39a55'; c.fillRect(-w / 2 - 28, -h / 2 - 28, w + 56, h + 56); c.shadowColor = 'transparent'; c.fillStyle = '#7c5a2a'; c.fillRect(-w / 2 - 9, -h / 2 - 9, w + 18, h + 18); cover(c, i, -w / 2, -h / 2, w, h); c.restore(); }; f(a, 400, 560, 520, 650, -0.05); f(b, 1050, 530, 640, 800, 0.015); return k; }
+
+/* ---------- 04 the ticket */
+export async function ticket(photo: string) {
+  await fonts(); const i = await picture(photo); const [k, c] = make(1500, 720); c.fillStyle = '#c9974a'; c.beginPath(); c.roundRect(0, 0, 1500, 720, 34); c.fill(); paper(c, 0, 0, '#c9974a'); c.save(); c.beginPath(); c.roundRect(18, 18, 1464, 684, 24); c.clip(); c.fillStyle = '#f4e6c6'; c.fillRect(0, 0, 1500, 720); cover(c, i, 18, 18, 930, 684); const g = c.createLinearGradient(700, 0, 950, 0); g.addColorStop(0, '#f4e6c600'); g.addColorStop(1, '#f4e6c6'); c.fillStyle = g; c.fillRect(700, 18, 250, 684); c.restore();
+  c.fillStyle = '#6d1a2c'; c.textAlign = 'center'; c.font = '600 76px "Fraunces Variable"'; const [a, b] = SQUARE.ticket[0].split(' '); c.fillText(a, 1190, 205); c.fillText(b, 1190, 290); c.fillStyle = '#2a2320'; c.font = '600 33px "Inter Variable"'; c.fillText(SQUARE.ticket[1], 1190, 392, 440); c.fillText(SQUARE.ticket[2], 1190, 442, 440); c.fillStyle = '#2a2320'; const r = seeded(4); for (let x = 1010; x < 1370; x += 6 + r() * 7) c.fillRect(x, 520, 2 + r() * 5, 92); c.globalCompositeOperation = 'destination-out'; for (const y of [0, 720]) { c.beginPath(); c.arc(960, y, 32, 0, 7); c.fill(); } for (let y = 62; y < 670; y += 30) { c.beginPath(); c.arc(960, y, 4.5, 0, 7); c.fill(); } return k;
+}
+
+/* ---------- 05 the strip */
+export type Film = 'warm' | 'mono' | 'vintage';
+function film(c: C, x: number, y: number, w: number, h: number, f: Film, seed: number) {
+  const d = c.getImageData(x, y, w, h); const p = d.data; const r = seeded(seed); const S = (v: number) => { const t = Math.min(1, Math.max(0, v / 255)); return 255 * (t + (t * t * (3 - 2 * t) - t) * 0.45); };
+  for (let i = 0; i < p.length; i += 4) { const X = ((i / 4) % w) / w - 0.5; const Y = Math.floor(i / 4 / w) / h - 0.5; const v = 1 - (X * X + Y * Y) * (f === 'vintage' ? 0.75 : 0.35); const n = (r() - 0.5) * (f === 'warm' ? 5 : 15); let [R, G, B] = [p[i], p[i + 1], p[i + 2]]; const l = 0.3 * R + 0.59 * G + 0.11 * B; if (f === 'mono') R = G = B = S(l * 1.06); else if (f === 'warm') { R = S(R) * 1.05 + 5; G = S(G) * 1.0; B = S(B) * 0.88; } else { R = 30 + (l * 0.45 + R * 0.55) * 0.88 + 8; G = 24 + (l * 0.45 + G * 0.55) * 0.82; B = 30 + (l * 0.5 + B * 0.5) * 0.66; } p[i] = R * v + n; p[i + 1] = G * v + n; p[i + 2] = B * v + n; }
+  c.putImageData(d, x, y);
+}
+export async function strip(photos: string[], f: Film) {
+  await fonts(); const W = 900; const M = 46; const pw = W - 2 * M; const ph = Math.round(pw * (800 / 1040)); const gap = 28; const H = M + 4 * (ph + gap) + 236; const [k, c] = make(W, H); paper(c, W, H, f === 'vintage' ? '#efe2c4' : '#fbf7ee', 6); const I = await Promise.all(photos.slice(0, 4).map(picture)); I.forEach((i, n) => { const y = M + n * (ph + gap); cover(c, i, M, y, pw, ph); film(c, M, y, pw, ph, f, 11 + n); });
+  c.fillStyle = f === 'mono' ? '#1b1b1d' : '#6d1a2c'; c.textAlign = 'center'; const y = M + 4 * (ph + gap); c.font = '600 58px "Fraunces Variable"'; c.fillText(BOOTH.strip, W / 2, y + 72, pw); c.fillStyle = '#2a2320'; c.font = '600 32px "Inter Variable"'; c.fillText(BOOTH.strip2, W / 2, y + 128); c.font = '600 25px "Inter Variable"'; c.fillText(BOOTH.strip3, W / 2, y + 174); return k;
+}
+export const stockPhotos = () => [1, 2, 3, 4].map((n) => asset(`still-booth${n}.webp`));
+
+/* ---------- 06 the napkin */
+export async function napkin(strokes: [number, number][][]) {
+  await fonts(); const [k, c] = make(1100, 1100); paper(c, 1100, 1100, '#f7f0e2', 12); c.strokeStyle = 'rgba(160,140,110,.35)'; c.lineWidth = 2; for (const q of [30, 40]) c.strokeRect(q, q, 1100 - 2 * q, 1100 - 2 * q); c.beginPath(); c.moveTo(550, 0); c.lineTo(552, 1100); c.moveTo(0, 550); c.lineTo(1100, 548); c.stroke(); c.strokeStyle = 'rgba(120,70,30,.28)'; c.lineWidth = 15; c.beginPath(); c.arc(880, 215, 112, 0.4, 6.1); c.stroke(); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#27324f';
+  const own = strokes.filter((s) => s.length > 3); if (own.length) { const P = own.flat(); const x0 = Math.min(...P.map((p) => p[0])); const x1 = Math.max(...P.map((p) => p[0])); const y0 = Math.min(...P.map((p) => p[1])); const y1 = Math.max(...P.map((p) => p[1])); const s = Math.min(760 / Math.max(120, x1 - x0), 520 / Math.max(120, y1 - y0)); const at = (p: [number, number]) => [550 + (p[0] - (x0 + x1) / 2) * s, 480 + (p[1] - (y0 + y1) / 2) * s] as const; c.lineWidth = 9; for (const q of own) { c.beginPath(); q.forEach((p, i) => (i ? c.lineTo(...at(p)) : c.moveTo(...at(p)))); c.stroke(); } }
+  else { c.lineWidth = 8; for (const [x, f] of [[360, 1], [740, -1]] as const) { c.beginPath(); c.moveTo(x - 110, 430); c.bezierCurveTo(x - 105, 640, x - 60, 660, x, 660); c.bezierCurveTo(x + 60, 660, x + 105, 640, x + 110, 430); c.closePath(); c.stroke(); c.beginPath(); c.ellipse(x, 430, 110, 26, 0, 0, 7); c.stroke(); c.beginPath(); c.arc(x + f * -128, 520, 46, f > 0 ? 1.2 : -1.9, f > 0 ? 5.0 : 1.9); c.stroke(); c.beginPath(); c.ellipse(x, 690, 160, 26, 0, 0, 7); c.stroke(); for (const d of [-36, 0, 36]) { c.beginPath(); c.moveTo(x + d, 375); c.bezierCurveTo(x + d - 34, 335, x + d + 34, 305, x + d, 262); c.stroke(); } } }
+  c.fillStyle = '#27324f'; c.textAlign = 'center'; c.font = '600 60px Caveat'; c.fillText(CAFE.napkin, 550, 930, 960); return k;
+}
+
+/* ---------- 07 the postcard */
+export async function postcard(photo: string) { await fonts(); const i = await picture(photo); const [k, c] = make(1500, 1050); paper(c, 1500, 1050, '#fbf5e8', 2); cover(c, i, 36, 36, 1428, 978); const g = c.createLinearGradient(0, 36, 0, 320); g.addColorStop(0, '#070d1ecc'); g.addColorStop(1, '#070d1e00'); c.fillStyle = g; c.fillRect(36, 36, 1428, 290); c.textAlign = 'center'; c.fillStyle = '#fff4dc'; c.font = '600 82px Caveat'; c.fillText(SKYLINE.postcard, 750, 128); c.font = '600 92px "Fraunces Variable"'; c.fillStyle = '#e9c983'; c.fillText('NEW YORK', 750, 226); return k; }
+
+/** what the journal shows when somebody skipped the fun part */
+export async function stock(id: StopId): Promise<HTMLCanvasElement | string> {
+  if (id === 'bridge') return asset('still-photo2.webp'); if (id === 'park') return leafCard(); if (id === 'painter') return bothPaintings('classic'); if (id === 'square') return ticket(asset('still-ticket.webp')); if (id === 'booth') return strip(stockPhotos(), 'warm'); if (id === 'cafe') return napkin([]); return postcard(asset('still-postcard.webp'));
+}

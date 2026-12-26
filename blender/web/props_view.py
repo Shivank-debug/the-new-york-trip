@@ -1,0 +1,6 @@
+import bpy,math,os; from mathutils import Vector
+OUT=os.path.dirname(os.path.abspath(__file__))+'/out/'; bpy.ops.wm.open_mainfile(filepath=OUT+'props.blend'); s=bpy.context.scene; O=bpy.data.objects
+O['airliner'].location=(1.6,1.5,.9); O['airliner'].scale=(.4,)*3; O['airliner'].rotation_euler=(0,0,math.radians(50)); O['bag_navy'].location=(.55,.3,0); O['bag_wine'].location=(1.0,.3,0); O['camera'].location=(.0,.6,.6); O['camera'].scale=(3,)*3; O['pigeon'].scale=(2.4,)*3; O['pigeon'].rotation_euler=(0,0,math.radians(35)); O['pigeon'].location=(-.35,-.5,0)
+bpy.ops.mesh.primitive_plane_add(size=20); c=O.new('c',bpy.data.cameras.new('c')); s.collection.objects.link(c); s.camera=c; c.location=(.5,-4.2,1.3); c.rotation_euler=(Vector((.6,0,.55))-c.location).to_track_quat('-Z','Y').to_euler(); c.data.lens=45
+l=bpy.data.lights.new('a','AREA'); l.energy=250; l.size=2; o=O.new('l',l); o.location=(-2,-3,4); o.rotation_euler=(Vector((.5,0,.5))-o.location).to_track_quat('-Z','Y').to_euler(); s.collection.objects.link(o); w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.5,.52,.6,1)
+s.render.engine='CYCLES'; s.cycles.samples=40; s.cycles.use_denoising=True; s.render.resolution_x,s.render.resolution_y=1200,640; s.render.filepath=OUT+'props.png'; bpy.ops.render.render(write_still=True)
